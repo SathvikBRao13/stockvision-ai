@@ -48,13 +48,13 @@ st.set_page_config(
     initial_sidebar_state="expanded",
 )
 
-# Restrained dark-slate stylesheet (GitHub Dark / Linear / TradingView inspired)
+# True-black dark-slate stylesheet (clean OLED contrast, tabular numbers)
 st.markdown(
     """
     <style>
     .stApp {
-        background-color: #0e1116;
-        color: #e6edf3;
+        background-color: #050507;
+        color: #f4f4f5;
     }
     .block-container {
         padding-top: 3.6rem;
@@ -64,19 +64,19 @@ st.markdown(
 
     /* Keep loading spinners and top status widget fully visible inside borders */
     [data-testid="stSpinner"] {
-        background-color: #161b22;
-        border: 1px solid #21262d;
+        background-color: #0c0d12;
+        border: 1px solid #1f222a;
         border-radius: 6px;
         padding: 12px 16px;
         margin: 8px 0 14px 0;
-        color: #e6edf3 !important;
+        color: #f4f4f5 !important;
         max-width: 100%;
         box-sizing: border-box;
         overflow-wrap: break-word;
     }
     [data-testid="stSpinner"] p,
     [data-testid="stSpinner"] span {
-        color: #e6edf3 !important;
+        color: #f4f4f5 !important;
     }
     [data-testid="stStatusWidget"] {
         right: 1rem !important;
@@ -86,8 +86,8 @@ st.markdown(
 
     /* Sidebar */
     [data-testid="stSidebar"] {
-        background-color: #12161d;
-        border-right: 1px solid #21262d;
+        background-color: #08090c;
+        border-right: 1px solid #1a1d24;
     }
     [data-testid="stSidebar"] .block-container {
         padding-top: 1.4rem;
@@ -95,13 +95,13 @@ st.markdown(
     .sb-brand {
         font-size: 1.05rem;
         font-weight: 600;
-        color: #e6edf3;
+        color: #f4f4f5;
         letter-spacing: -0.01em;
         margin-bottom: 0.25rem;
     }
     .sb-sub {
         font-size: 0.78rem;
-        color: #8b949e;
+        color: #a1a1aa;
         margin-bottom: 1.1rem;
     }
     .sb-section {
@@ -109,37 +109,37 @@ st.markdown(
         font-weight: 600;
         text-transform: uppercase;
         letter-spacing: 0.06em;
-        color: #6e7681;
+        color: #71717a;
         margin: 1.1rem 0 0.45rem 0;
         padding-top: 0.85rem;
-        border-top: 1px solid #21262d;
+        border-top: 1px solid #1a1d24;
     }
 
     /* Typography */
     h1, h2, h3, h4 {
-        color: #e6edf3 !important;
+        color: #f4f4f5 !important;
         letter-spacing: -0.015em;
     }
     .chart-title {
         font-size: 0.95rem;
         font-weight: 600;
-        color: #e6edf3;
+        color: #f4f4f5;
         margin: 0.75rem 0 0.1rem 0;
     }
     .chart-sub {
         font-size: 0.79rem;
-        color: #8b949e;
+        color: #a1a1aa;
         margin: 0 0 0.45rem 0;
     }
     .section-head {
         font-size: 1.05rem;
         font-weight: 600;
-        color: #e6edf3;
+        color: #f4f4f5;
         margin: 0.9rem 0 0.25rem 0;
     }
     .section-note {
         font-size: 0.82rem;
-        color: #8b949e;
+        color: #a1a1aa;
         margin: 0 0 0.75rem 0;
     }
 
@@ -152,7 +152,7 @@ st.markdown(
         gap: 16px;
         padding-bottom: 14px;
         margin-bottom: 18px;
-        border-bottom: 1px solid #21262d;
+        border-bottom: 1px solid #1f222a;
     }
     .hdr-ticker-row {
         display: flex;
@@ -163,21 +163,21 @@ st.markdown(
     .hdr-symbol {
         font-size: 1.6rem;
         font-weight: 700;
-        color: #e6edf3;
+        color: #ffffff;
         letter-spacing: -0.02em;
     }
     .hdr-company {
         font-size: 0.95rem;
         font-weight: 400;
-        color: #8b949e;
+        color: #a1a1aa;
     }
     .hdr-meta {
         font-size: 0.8rem;
-        color: #6e7681;
+        color: #71717a;
         margin-top: 4px;
     }
     .hdr-meta span {
-        color: #8b949e;
+        color: #d4d4d8;
     }
     .hdr-price-block {
         text-align: right;
@@ -185,39 +185,39 @@ st.markdown(
     .hdr-price {
         font-size: 1.6rem;
         font-weight: 600;
-        color: #e6edf3;
+        color: #ffffff;
         font-variant-numeric: tabular-nums;
         line-height: 1.15;
     }
     .hdr-delta-up {
         font-size: 0.84rem;
-        color: #3fb950;
+        color: #22c55e;
         font-variant-numeric: tabular-nums;
     }
     .hdr-delta-down {
         font-size: 0.84rem;
-        color: #f85149;
+        color: #ef4444;
         font-variant-numeric: tabular-nums;
     }
 
     /* Flat hairline KPI cards */
     [data-testid="stMetric"] {
-        background-color: #161b22 !important;
-        border: 1px solid #21262d !important;
+        background-color: #0c0d12 !important;
+        border: 1px solid #1f222a !important;
         border-radius: 6px !important;
         padding: 12px 14px !important;
         box-shadow: none !important;
     }
     [data-testid="stMetricLabel"] p,
     [data-testid="stMetricLabel"] div {
-        color: #8b949e !important;
+        color: #a1a1aa !important;
         font-size: 0.74rem !important;
         font-weight: 500 !important;
         text-transform: none !important;
         letter-spacing: 0 !important;
     }
     [data-testid="stMetricValue"] div {
-        color: #e6edf3 !important;
+        color: #f4f4f5 !important;
         font-size: 1.28rem !important;
         font-weight: 600 !important;
         font-variant-numeric: tabular-nums;
@@ -225,8 +225,8 @@ st.markdown(
 
     /* Signal cell */
     .sig-box {
-        background: #161b22;
-        border: 1px solid #21262d;
+        background: #0c0d12;
+        border: 1px solid #1f222a;
         border-radius: 6px;
         padding: 12px 14px;
         min-height: 82px;
@@ -236,7 +236,7 @@ st.markdown(
     }
     .sig-label {
         font-size: 0.74rem;
-        color: #8b949e;
+        color: #a1a1aa;
         font-weight: 500;
     }
     .sig-value {
@@ -246,34 +246,34 @@ st.markdown(
     }
     .sig-sub {
         font-size: 0.72rem;
-        color: #6e7681;
+        color: #71717a;
     }
-    .c-green { color: #3fb950; }
-    .c-red { color: #f85149; }
-    .c-amber { color: #d29922; }
+    .c-green { color: #22c55e; }
+    .c-red { color: #ef4444; }
+    .c-amber { color: #eab308; }
 
     /* Tabs */
     .stTabs [data-baseweb="tab-list"] {
         gap: 20px;
-        border-bottom: 1px solid #21262d;
+        border-bottom: 1px solid #1f222a;
     }
     .stTabs [data-baseweb="tab"] {
         height: 40px;
         padding: 0 2px;
-        color: #8b949e !important;
+        color: #71717a !important;
         font-size: 0.88rem;
         font-weight: 500;
         background: transparent;
     }
     .stTabs [data-baseweb="tab"][aria-selected="true"] {
-        color: #e6edf3 !important;
-        border-bottom: 2px solid #58a6ff !important;
+        color: #f4f4f5 !important;
+        border-bottom: 2px solid #38bdf8 !important;
     }
 
     /* Clean news list items */
     .news-item {
         padding: 11px 0;
-        border-bottom: 1px solid #21262d;
+        border-bottom: 1px solid #1a1d24;
     }
     .news-item:last-child {
         border-bottom: none;
@@ -285,7 +285,7 @@ st.markdown(
         gap: 14px;
     }
     .news-title {
-        color: #e6edf3;
+        color: #f4f4f5;
         font-size: 0.9rem;
         font-weight: 500;
         line-height: 1.4;
@@ -297,35 +297,35 @@ st.markdown(
         font-variant-numeric: tabular-nums;
     }
     .news-meta {
-        color: #6e7681;
+        color: #71717a;
         font-size: 0.76rem;
         margin-top: 3px;
     }
-    .tag-pos { color: #3fb950; font-weight: 600; }
-    .tag-neg { color: #f85149; font-weight: 600; }
-    .tag-neu { color: #d29922; font-weight: 600; }
+    .tag-pos { color: #22c55e; font-weight: 600; }
+    .tag-neg { color: #ef4444; font-weight: 600; }
+    .tag-neu { color: #eab308; font-weight: 600; }
 
     /* Quiet disclaimer line */
     .disclaimer-line {
         font-size: 0.77rem;
-        color: #6e7681;
+        color: #71717a;
         margin-top: 10px;
         padding-top: 8px;
     }
 
     /* Flat native-feeling button */
     .stButton > button {
-        background-color: #21262d;
-        color: #e6edf3 !important;
-        border: 1px solid #30363d;
+        background-color: #14161d;
+        color: #f4f4f5 !important;
+        border: 1px solid #272a34;
         border-radius: 6px;
         font-size: 0.84rem;
         font-weight: 500;
         padding: 0.45rem 0.9rem;
     }
     .stButton > button:hover {
-        background-color: #30363d;
-        border-color: #58a6ff;
+        background-color: #1e212b;
+        border-color: #38bdf8;
         color: #ffffff !important;
     }
 
@@ -333,9 +333,9 @@ st.markdown(
     .footer {
         margin-top: 2rem;
         padding-top: 1rem;
-        border-top: 1px solid #21262d;
+        border-top: 1px solid #1a1d24;
         font-size: 0.78rem;
-        color: #6e7681;
+        color: #71717a;
         display: flex;
         justify-content: space-between;
         flex-wrap: wrap;

@@ -19,19 +19,19 @@ from plotly.subplots import make_subplots
 
 
 PALETTE = {
-    "canvas": "#0e1116",
-    "surface": "#161b22",
-    "grid": "rgba(139, 148, 158, 0.14)",
-    "axis": "rgba(139, 148, 158, 0.30)",
-    "text": "#e6edf3",
-    "muted": "#8b949e",
-    "blue": "#58a6ff",
-    "teal": "#39c5cf",
-    "amber": "#d29922",
-    "slate": "#a5b4fc",
-    "green": "#3fb950",
-    "red": "#f85149",
-    "gray": "#6e7681",
+    "canvas": "#050507",
+    "surface": "#0c0d12",
+    "grid": "rgba(161, 161, 170, 0.12)",
+    "axis": "rgba(161, 161, 170, 0.28)",
+    "text": "#f4f4f5",
+    "muted": "#a1a1aa",
+    "blue": "#38bdf8",
+    "teal": "#2dd4bf",
+    "amber": "#eab308",
+    "slate": "#93c5fd",
+    "green": "#22c55e",
+    "red": "#ef4444",
+    "gray": "#71717a",
 }
 
 
