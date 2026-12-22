@@ -46,8 +46,8 @@ def _base_layout(
     show_legend: bool = True,
 ) -> go.Figure:
     fig.update_layout(
-        paper_bgcolor=PALETTE["surface"],
-        plot_bgcolor=PALETTE["surface"],
+        paper_bgcolor="rgba(0,0,0,0)",
+        plot_bgcolor="rgba(0,0,0,0)",
         font=dict(
             color=PALETTE["text"],
             family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Inter, Roboto, sans-serif",
@@ -90,6 +90,27 @@ def _base_layout(
         zeroline=False,
         automargin=True,
     )
+    return fig
+
+
+def apply_chart_theme(fig: go.Figure, is_light: bool = False) -> go.Figure:
+    """Adjust Plotly chart text, grid, and hover colors for Light or Dark mode."""
+    if not is_light:
+        return fig
+    text_c = "#18181b"
+    muted_c = "#52525b"
+    grid_c = "rgba(24, 24, 27, 0.10)"
+    axis_c = "rgba(24, 24, 27, 0.24)"
+    fig.update_layout(
+        font=dict(color=text_c),
+        hoverlabel=dict(bgcolor="#ffffff", bordercolor="#e4e4e7", font=dict(color=text_c, size=12)),
+        legend=dict(font=dict(color=muted_c, size=11.5)),
+    )
+    fig.update_xaxes(gridcolor=grid_c, linecolor=axis_c, tickfont=dict(color=muted_c, size=11), title_font=dict(color=muted_c, size=11))
+    fig.update_yaxes(gridcolor=grid_c, linecolor=axis_c, tickfont=dict(color=muted_c, size=11), title_font=dict(color=muted_c, size=11))
+    for ann in fig.layout.annotations or []:
+        if ann.font and ann.font.color == PALETTE["muted"]:
+            ann.font.color = muted_c
     return fig
 
 

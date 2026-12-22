@@ -30,6 +30,7 @@ from modules.predictive_modelling import run_comparative_modelling
 from modules.preprocessing import preprocess_market_data, preprocess_text_data
 from modules.sentiment_analysis import score_and_align_sentiment
 from modules.visualization import (
+    apply_chart_theme,
     plot_actual_vs_predicted,
     plot_candlestick_technicals,
     plot_model_error_comparison,
@@ -43,7 +44,7 @@ from modules.visualization import (
 
 
 st.set_page_config(
-    page_title="StockVision AI",
+    page_title="StockVision",
     layout="wide",
     initial_sidebar_state="collapsed",
 )
@@ -53,12 +54,12 @@ st.markdown(
     """
     <style>
     .stApp {
-        background-color: #050507;
+        background-color: var(--bg, #050507);
         background-image:
             radial-gradient(680px circle at 28% 30%, rgba(var(--amb-rgb, 56, 189, 248), var(--amb-alpha, 0.11)), transparent 65%),
             radial-gradient(760px circle at 74% 58%, rgba(var(--amb-sec, 45, 212, 191), var(--amb-sec-alpha, 0.08)), transparent 68%);
         background-attachment: fixed;
-        color: #f4f4f5;
+        color: var(--text, #f4f4f5);
     }
     .block-container {
         padding-top: 3.6rem;
@@ -68,32 +69,34 @@ st.markdown(
         max-width: 100%;
     }
     [data-testid="stPlotlyChart"] {
+        background: transparent;
         border: 1px solid transparent;
         border-radius: 8px;
         overflow: hidden;
-        transition: box-shadow 0.35s ease, border-color 0.35s ease;
-        box-shadow: 0 0 36px -14px rgba(var(--amb-rgb, 56, 189, 248), var(--amb-card-alpha, 0.14));
+        transition: box-shadow 0.35s ease, border-color 0.35s ease, background-color 0.35s ease;
+        box-shadow: none;
     }
     [data-testid="stPlotlyChart"]:hover {
+        background-color: var(--hover-bg, rgba(12, 13, 18, 0.35));
         border-color: rgba(var(--amb-rgb, 56, 189, 248), 0.36);
-        box-shadow: 0 0 48px -10px rgba(var(--amb-rgb, 56, 189, 248), var(--amb-card-hover, 0.30));
+        box-shadow: 0 0 42px -10px rgba(var(--amb-rgb, 56, 189, 248), var(--amb-card-hover, 0.30));
     }
 
-    /* Keep loading spinners and top status widget fully visible without static borders */
+    /* Keep loading spinners and top status widget fully visible without grey boxes */
     [data-testid="stSpinner"] {
-        background-color: rgba(12, 13, 18, 0.72);
-        border: 1px solid transparent;
+        background-color: transparent;
+        border: none;
         border-radius: 6px;
         padding: 12px 16px;
         margin: 8px 0 14px 0;
-        color: #f4f4f5 !important;
+        color: var(--text, #f4f4f5) !important;
         max-width: 100%;
         box-sizing: border-box;
         overflow-wrap: break-word;
     }
     [data-testid="stSpinner"] p,
     [data-testid="stSpinner"] span {
-        color: #f4f4f5 !important;
+        color: var(--text, #f4f4f5) !important;
     }
     [data-testid="stStatusWidget"] {
         right: 1rem !important;
@@ -111,7 +114,7 @@ st.markdown(
     [data-testid="stHeader"] a,
     [data-testid="collapsedControl"] button,
     [data-testid="stExpandSidebarButton"] {
-        color: #f4f4f5 !important;
+        color: var(--text, #f4f4f5) !important;
         border-radius: 999px !important;
         padding: 4px 10px !important;
         transition: background-color 0.2s ease, color 0.2s ease, box-shadow 0.2s ease !important;
@@ -121,17 +124,23 @@ st.markdown(
     [data-testid="collapsedControl"] button:hover,
     [data-testid="stExpandSidebarButton"]:hover {
         background-color: rgba(var(--amb-rgb, 56, 189, 248), 0.18) !important;
-        color: #ffffff !important;
+        color: var(--title-solid, #ffffff) !important;
         box-shadow: 0 0 16px -4px rgba(var(--amb-rgb, 56, 189, 248), 0.45) !important;
     }
 
     /* Sidebar */
     [data-testid="stSidebar"] {
-        background-color: #07080b;
+        background-color: var(--sb-bg, #07080b);
         background-image:
             radial-gradient(420px circle at 18% 14%, rgba(var(--amb-rgb, 56, 189, 248), calc(var(--amb-alpha, 0.11) * 0.85)), transparent 70%),
             radial-gradient(460px circle at 85% 88%, rgba(var(--amb-sec, 45, 212, 191), calc(var(--amb-sec-alpha, 0.08) * 0.90)), transparent 72%);
         border-right: none;
+    }
+    [data-testid="stSidebar"] *,
+    [data-testid="stSidebar"] label,
+    [data-testid="stSidebar"] p,
+    [data-testid="stSidebar"] span {
+        color: var(--text, #f4f4f5);
     }
     [data-testid="stSidebar"] .block-container {
         padding-top: 1.4rem;
@@ -139,13 +148,13 @@ st.markdown(
     .sb-brand {
         font-size: 1.05rem;
         font-weight: 600;
-        color: #f4f4f5;
+        color: var(--text, #f4f4f5);
         letter-spacing: -0.01em;
         margin-bottom: 0.25rem;
     }
     .sb-sub {
         font-size: 0.78rem;
-        color: #a1a1aa;
+        color: var(--muted, #a1a1aa);
         margin-bottom: 1.1rem;
     }
     .sb-section {
@@ -153,7 +162,7 @@ st.markdown(
         font-weight: 600;
         text-transform: uppercase;
         letter-spacing: 0.06em;
-        color: #71717a;
+        color: var(--dim, #71717a);
         margin: 1.1rem 0 0.45rem 0;
         padding-top: 0.85rem;
         border-top: none;
@@ -161,29 +170,29 @@ st.markdown(
 
     /* Typography */
     h1, h2, h3, h4 {
-        color: #f4f4f5 !important;
+        color: var(--text, #f4f4f5) !important;
         letter-spacing: -0.015em;
     }
     .chart-title {
         font-size: 0.95rem;
         font-weight: 600;
-        color: #f4f4f5;
+        color: var(--text, #f4f4f5);
         margin: 0.75rem 0 0.1rem 0;
     }
     .chart-sub {
         font-size: 0.79rem;
-        color: #a1a1aa;
+        color: var(--muted, #a1a1aa);
         margin: 0 0 0.45rem 0;
     }
     .section-head {
         font-size: 1.05rem;
         font-weight: 600;
-        color: #f4f4f5;
+        color: var(--text, #f4f4f5);
         margin: 0.9rem 0 0.25rem 0;
     }
     .section-note {
         font-size: 0.82rem;
-        color: #a1a1aa;
+        color: var(--muted, #a1a1aa);
         margin: 0 0 0.75rem 0;
     }
 
@@ -195,14 +204,14 @@ st.markdown(
         font-weight: 800;
         letter-spacing: -0.03em;
         line-height: 1.1;
-        background: linear-gradient(95deg, #f4f4f5 15%, rgb(var(--amb-rgb, 56, 189, 248)) 72%, rgb(var(--amb-sec, 45, 212, 191)) 100%);
+        background: linear-gradient(95deg, var(--text, #f4f4f5) 15%, rgb(var(--amb-rgb, 56, 189, 248)) 72%, rgb(var(--amb-sec, 45, 212, 191)) 100%);
         -webkit-background-clip: text;
         -webkit-text-fill-color: transparent;
         display: inline-block;
     }
     .brand-sub {
         font-size: 0.86rem;
-        color: #a1a1aa;
+        color: var(--muted, #a1a1aa);
         margin-top: 4px;
     }
 
@@ -226,21 +235,21 @@ st.markdown(
     .hdr-symbol {
         font-size: 1.6rem;
         font-weight: 700;
-        color: #ffffff;
+        color: var(--title-solid, #ffffff);
         letter-spacing: -0.02em;
     }
     .hdr-company {
         font-size: 0.95rem;
         font-weight: 400;
-        color: #a1a1aa;
+        color: var(--muted, #a1a1aa);
     }
     .hdr-meta {
         font-size: 0.8rem;
-        color: #71717a;
+        color: var(--dim, #71717a);
         margin-top: 4px;
     }
     .hdr-meta span {
-        color: #d4d4d8;
+        color: var(--muted, #d4d4d8);
     }
     .hdr-price-block {
         text-align: right;
@@ -248,7 +257,7 @@ st.markdown(
     .hdr-price {
         font-size: 1.6rem;
         font-weight: 600;
-        color: #ffffff;
+        color: var(--title-solid, #ffffff);
         font-variant-numeric: tabular-nums;
         line-height: 1.15;
     }
@@ -263,9 +272,9 @@ st.markdown(
         font-variant-numeric: tabular-nums;
     }
 
-    /* Borderless KPI cards that highlight on hover */
+    /* Seamless KPI cards: transparent at rest, subtle glow + border only on hover */
     [data-testid="stMetric"] {
-        background-color: rgba(12, 13, 18, 0.72) !important;
+        background-color: transparent !important;
         border: 1px solid transparent !important;
         border-radius: 8px !important;
         padding: 12px 14px !important;
@@ -273,20 +282,20 @@ st.markdown(
         transition: border-color 0.25s ease, background-color 0.25s ease, box-shadow 0.25s ease;
     }
     [data-testid="stMetric"]:hover {
-        background-color: rgba(16, 18, 24, 0.92) !important;
+        background-color: var(--hover-bg, rgba(16, 18, 24, 0.45)) !important;
         border-color: rgba(var(--amb-rgb, 56, 189, 248), 0.36) !important;
         box-shadow: 0 0 24px -8px rgba(var(--amb-rgb, 56, 189, 248), 0.35) !important;
     }
     [data-testid="stMetricLabel"] p,
     [data-testid="stMetricLabel"] div {
-        color: #a1a1aa !important;
+        color: var(--muted, #a1a1aa) !important;
         font-size: 0.74rem !important;
         font-weight: 500 !important;
         text-transform: none !important;
         letter-spacing: 0 !important;
     }
     [data-testid="stMetricValue"] div {
-        color: #f4f4f5 !important;
+        color: var(--text, #f4f4f5) !important;
         font-size: 1.28rem !important;
         font-weight: 600 !important;
         font-variant-numeric: tabular-nums;
@@ -294,7 +303,7 @@ st.markdown(
 
     /* Signal cell */
     .sig-box {
-        background: rgba(12, 13, 18, 0.72);
+        background: transparent;
         border: 1px solid transparent;
         border-radius: 8px;
         padding: 12px 14px;
@@ -305,13 +314,13 @@ st.markdown(
         transition: border-color 0.25s ease, background-color 0.25s ease, box-shadow 0.25s ease;
     }
     .sig-box:hover {
-        background: rgba(16, 18, 24, 0.92);
+        background: var(--hover-bg, rgba(16, 18, 24, 0.45));
         border-color: rgba(var(--amb-rgb, 56, 189, 248), 0.36);
         box-shadow: 0 0 24px -8px rgba(var(--amb-rgb, 56, 189, 248), 0.35);
     }
     .sig-label {
         font-size: 0.74rem;
-        color: #a1a1aa;
+        color: var(--muted, #a1a1aa);
         font-weight: 500;
     }
     .sig-value {
@@ -321,7 +330,7 @@ st.markdown(
     }
     .sig-sub {
         font-size: 0.72rem;
-        color: #71717a;
+        color: var(--dim, #71717a);
     }
     .c-green { color: #22c55e; }
     .c-red { color: #ef4444; }
@@ -336,18 +345,18 @@ st.markdown(
         height: 40px;
         padding: 0 8px;
         border-radius: 6px;
-        color: #71717a !important;
+        color: var(--dim, #71717a) !important;
         font-size: 0.88rem;
         font-weight: 500;
         background: transparent;
         transition: color 0.2s ease, background-color 0.2s ease;
     }
     .stTabs [data-baseweb="tab"]:hover {
-        color: #f4f4f5 !important;
+        color: var(--text, #f4f4f5) !important;
         background: rgba(var(--amb-rgb, 56, 189, 248), 0.10);
     }
     .stTabs [data-baseweb="tab"][aria-selected="true"] {
-        color: #f4f4f5 !important;
+        color: var(--text, #f4f4f5) !important;
         border-bottom: 2px solid rgb(var(--amb-rgb, 56, 189, 248)) !important;
     }
 
@@ -359,7 +368,7 @@ st.markdown(
         transition: border-color 0.25s ease, background-color 0.25s ease;
     }
     .news-item:hover {
-        background-color: rgba(12, 13, 18, 0.78);
+        background-color: var(--hover-bg, rgba(12, 13, 18, 0.78));
         border-color: rgba(var(--amb-rgb, 56, 189, 248), 0.28);
     }
     .news-head {
@@ -369,7 +378,7 @@ st.markdown(
         gap: 14px;
     }
     .news-title {
-        color: #f4f4f5;
+        color: var(--text, #f4f4f5);
         font-size: 0.9rem;
         font-weight: 500;
         line-height: 1.4;
@@ -381,7 +390,7 @@ st.markdown(
         font-variant-numeric: tabular-nums;
     }
     .news-meta {
-        color: #71717a;
+        color: var(--dim, #71717a);
         font-size: 0.76rem;
         margin-top: 3px;
     }
@@ -392,16 +401,16 @@ st.markdown(
     /* Quiet disclaimer line */
     .disclaimer-line {
         font-size: 0.77rem;
-        color: #71717a;
+        color: var(--dim, #71717a);
         margin-top: 10px;
         padding-top: 8px;
     }
 
-    /* Borderless buttons, expanders, and tables that highlight on hover */
+    /* Transparent buttons, expanders, inputs, and tables that highlight only on hover */
     .stButton > button,
     [data-testid="stDownloadButton"] > button {
-        background-color: rgba(20, 22, 29, 0.78);
-        color: #f4f4f5 !important;
+        background-color: transparent;
+        color: var(--text, #f4f4f5) !important;
         border: 1px solid transparent;
         border-radius: 8px;
         font-size: 0.84rem;
@@ -411,20 +420,32 @@ st.markdown(
     }
     .stButton > button:hover,
     [data-testid="stDownloadButton"] > button:hover {
-        background-color: rgba(28, 32, 42, 0.95);
+        background-color: rgba(var(--amb-rgb, 56, 189, 248), 0.14);
         border-color: rgba(var(--amb-rgb, 56, 189, 248), 0.45);
         box-shadow: 0 0 18px -5px rgba(var(--amb-rgb, 56, 189, 248), 0.45);
-        color: #ffffff !important;
+        color: var(--title-solid, #ffffff) !important;
     }
     [data-testid="stExpander"] details {
         border: 1px solid transparent !important;
         border-radius: 8px !important;
-        background-color: rgba(12, 13, 18, 0.65) !important;
-        transition: border-color 0.25s ease, box-shadow 0.25s ease;
+        background-color: transparent !important;
+        transition: border-color 0.25s ease, background-color 0.25s ease, box-shadow 0.25s ease;
     }
     [data-testid="stExpander"] details:hover {
+        background-color: var(--hover-bg, rgba(12, 13, 18, 0.45)) !important;
         border-color: rgba(var(--amb-rgb, 56, 189, 248), 0.30) !important;
         box-shadow: 0 0 24px -10px rgba(var(--amb-rgb, 56, 189, 248), 0.28);
+    }
+    [data-testid="stSidebar"] [data-baseweb="select"] > div,
+    [data-testid="stSidebar"] [data-baseweb="input"] > div {
+        background-color: var(--input-bg, rgba(255, 255, 255, 0.03)) !important;
+        border: 1px solid transparent !important;
+        transition: border-color 0.2s ease, background-color 0.2s ease;
+    }
+    [data-testid="stSidebar"] [data-baseweb="select"] > div:hover,
+    [data-testid="stSidebar"] [data-baseweb="input"] > div:hover {
+        background-color: var(--input-hover-bg, rgba(255, 255, 255, 0.06)) !important;
+        border-color: rgba(var(--amb-rgb, 56, 189, 248), 0.38) !important;
     }
     [data-testid="stDataFrame"] {
         border: 1px solid transparent;
@@ -443,7 +464,7 @@ st.markdown(
         padding-top: 1rem;
         border-top: none;
         font-size: 0.78rem;
-        color: #71717a;
+        color: var(--dim, #71717a);
         display: flex;
         justify-content: space-between;
         flex-wrap: wrap;
@@ -514,12 +535,34 @@ def _chart_header(title: str, subtitle: str = "") -> None:
         st.markdown(f"<div class='chart-sub'>{subtitle}</div>", unsafe_allow_html=True)
 
 
+def _chart(fig) -> None:
+    st.plotly_chart(apply_chart_theme(fig, is_light=is_light), width="stretch")
+
+
+def _table(df_or_styler, max_height: int = 400) -> None:
+    """Render dataframe normally in Dark mode, or as a crisp light HTML table in Light mode."""
+    if not is_light:
+        st.dataframe(df_or_styler, width="stretch", hide_index=True)
+        return
+    html_tbl = (
+        df_or_styler.hide(axis="index").to_html()
+        if hasattr(df_or_styler, "hide")
+        else df_or_styler.to_html(index=False)
+    )
+    st.markdown(
+        f"<div class='light-tbl-wrap' style='max-height:{max_height}px'>{html_tbl}</div>",
+        unsafe_allow_html=True,
+    )
+
+
 # =====================================================
 # SIDEBAR
 # =====================================================
 
 st.sidebar.markdown("<div class='sb-brand'>StockVision</div>", unsafe_allow_html=True)
 st.sidebar.markdown("<div class='sb-sub'>Price &amp; sentiment forecasting</div>", unsafe_allow_html=True)
+theme_choice = st.sidebar.radio("Appearance", ["Dark", "Light"], index=0, horizontal=True)
+is_light = theme_choice == "Light"
 
 st.sidebar.markdown("<div class='sb-section'>Market Data</div>", unsafe_allow_html=True)
 data_source_mode = st.sidebar.radio(
@@ -724,36 +767,240 @@ elif daily_delta < 0:
 else:
     amb_rgb, amb_sec = "56, 189, 248", "45, 212, 191"
 
-if ambient_mode:
-    st.markdown(
-        f"""
-        <style>
-        .stApp {{
-            --amb-rgb: {amb_rgb};
-            --amb-sec: {amb_sec};
-            --amb-alpha: 0.11;
-            --amb-sec-alpha: 0.08;
-            --amb-card-alpha: 0.16;
-            --amb-card-hover: 0.32;
-        }}
-        </style>
-        """,
-        unsafe_allow_html=True,
-    )
+if is_light:
+    # Clean, neutral light mode with zero colored/red background tint
+    amb_rgb_eff, amb_sec_eff = "2, 132, 199", "14, 165, 233"
+    amb_a, amb_sa, amb_ch = "0", "0", "0.14"
 else:
-    st.markdown(
-        """
-        <style>
-        .stApp {
-            --amb-alpha: 0;
-            --amb-sec-alpha: 0;
-            --amb-card-alpha: 0;
-            --amb-card-hover: 0;
-        }
-        </style>
-        """,
-        unsafe_allow_html=True,
-    )
+    amb_rgb_eff, amb_sec_eff = amb_rgb, amb_sec
+    amb_a = "0.11" if ambient_mode else "0"
+    amb_sa = "0.08" if ambient_mode else "0"
+    amb_ch = "0.32" if ambient_mode else "0"
+
+theme_vars = (
+    "--bg: #f8fafc; --sb-bg: #f1f5f9; --text: #0f172a; --title-solid: #0f172a; "
+    "--muted: #475569; --dim: #475569; --hover-bg: rgba(255, 255, 255, 0.90); "
+    "--input-bg: #ffffff; --input-hover-bg: #f8fafc;"
+    if is_light
+    else
+    "--bg: #050507; --sb-bg: #07080b; --text: #f4f4f5; --title-solid: #ffffff; "
+    "--muted: #a1a1aa; --dim: #71717a; --hover-bg: rgba(16, 18, 24, 0.45); "
+    "--input-bg: rgba(255, 255, 255, 0.03); --input-hover-bg: rgba(255, 255, 255, 0.06);"
+)
+
+light_overrides = (
+    """
+    .stApp, .stApp p, .stApp span, .stApp label, .stApp li,
+    [data-testid="stMarkdownContainer"],
+    [data-testid="stCaptionContainer"],
+    [data-testid="stCaptionContainer"] p {
+        color: #0f172a;
+    }
+    [data-testid="stCaptionContainer"] p {
+        color: #475569 !important;
+    }
+    /* Light mode tabs & submenus */
+    .stTabs [data-baseweb="tab"] {
+        color: #475569 !important;
+    }
+    .stTabs [data-baseweb="tab"]:hover {
+        color: #0f172a !important;
+        background: rgba(2, 132, 199, 0.08) !important;
+    }
+    .stTabs [data-baseweb="tab"][aria-selected="true"] {
+        color: #0f172a !important;
+        border-bottom: 2px solid #0284c7 !important;
+    }
+    /* Light mode inputs: Ticker, Sentiment model, Start/End date, Text inputs */
+    [data-testid="stSidebar"] [data-testid="stSelectbox"] > div > div,
+    [data-testid="stSidebar"] [data-testid="stSelectbox"] > div > div > div,
+    [data-testid="stSidebar"] [data-testid="stSelectbox"] > div > div > div > div,
+    [data-testid="stSidebar"] [data-testid="stDateInput"] > div > div,
+    [data-testid="stSidebar"] [data-testid="stDateInput"] > div > div > div,
+    [data-testid="stSidebar"] [data-testid="stTextInput"] > div > div,
+    [data-testid="stSidebar"] [data-testid="stTextInput"] > div > div > div,
+    [data-testid="stSidebar"] [data-baseweb="select"],
+    [data-testid="stSidebar"] [data-baseweb="select"] div,
+    [data-testid="stSidebar"] [data-baseweb="select"] span,
+    [data-testid="stSidebar"] [data-baseweb="input"],
+    [data-testid="stSidebar"] [data-baseweb="input"] div,
+    [data-testid="stSidebar"] [data-baseweb="base-input"],
+    [data-testid="stSidebar"] [data-baseweb="base-input"] div,
+    [data-testid="stSidebar"] input {
+        background: #ffffff !important;
+        background-color: #ffffff !important;
+        color: #0f172a !important;
+        -webkit-text-fill-color: #0f172a !important;
+    }
+    [data-testid="stSidebar"] [data-testid="stSelectbox"] [data-baseweb="select"] > div,
+    [data-testid="stSidebar"] [data-testid="stDateInput"] > div > div,
+    [data-testid="stSidebar"] [data-testid="stTextInput"] > div > div {
+        border: 1px solid #cbd5e1 !important;
+        border-radius: 6px !important;
+    }
+    /* Radio selector circles & checkboxes in Light mode */
+    [data-testid="stSidebar"] [data-testid="stRadio"] label > div:first-child,
+    [data-testid="stSidebar"] [data-testid="stRadio"] label > div:first-child > div,
+    [data-testid="stSidebar"] [data-baseweb="radio"] > div:first-child,
+    [data-testid="stSidebar"] [data-baseweb="radio"] > div:first-child > div {
+        background: #ffffff !important;
+        background-color: #ffffff !important;
+    }
+    [data-testid="stSidebar"] [data-testid="stRadio"] label > div:first-child,
+    [data-testid="stSidebar"] [data-baseweb="radio"] > div:first-child {
+        border: 2px solid #94a3b8 !important;
+    }
+    [data-testid="stSidebar"] [data-testid="stRadio"] label:has(input:checked) > div:first-child,
+    [data-testid="stSidebar"] [data-baseweb="radio"]:has(input:checked) > div:first-child {
+        background: #0284c7 !important;
+        background-color: #0284c7 !important;
+        border-color: #0284c7 !important;
+    }
+    [data-testid="stSidebar"] [data-testid="stRadio"] label:has(input:checked) > div:first-child > div,
+    [data-testid="stSidebar"] [data-baseweb="radio"]:has(input:checked) > div:first-child > div {
+        background: #ffffff !important;
+        background-color: #ffffff !important;
+    }
+    [data-testid="stSidebar"] [data-baseweb="checkbox"] > span:first-of-type {
+        background: #ffffff !important;
+        background-color: #ffffff !important;
+        border: 1.5px solid #64748b !important;
+    }
+    [data-testid="stSidebar"] [data-baseweb="checkbox"]:has(input:checked) > span:first-of-type {
+        background: #0284c7 !important;
+        background-color: #0284c7 !important;
+        border-color: #0284c7 !important;
+    }
+    [data-testid="stSidebar"] svg {
+        background: transparent !important;
+        background-color: transparent !important;
+        color: #0f172a !important;
+    }
+    /* Light-mode HTML tables, JSON blocks, and code blocks */
+    .light-tbl-wrap {
+        overflow: auto;
+        background: #ffffff;
+        border: 1px solid #e2e8f0;
+        border-radius: 8px;
+        margin-bottom: 0.75rem;
+    }
+    .light-tbl-wrap table {
+        width: 100%;
+        border-collapse: collapse;
+        font-size: 0.83rem;
+        color: #0f172a;
+        background: #ffffff;
+    }
+    .light-tbl-wrap th {
+        position: sticky;
+        top: 0;
+        background: #f1f5f9;
+        color: #0f172a;
+        font-weight: 600;
+        text-align: left;
+        padding: 8px 10px;
+        border-bottom: 1px solid #cbd5e1;
+        white-space: nowrap;
+    }
+    .light-tbl-wrap td {
+        padding: 7px 10px;
+        border-bottom: 1px solid #f1f5f9;
+        color: #0f172a;
+        white-space: nowrap;
+    }
+    .light-tbl-wrap tr:hover td {
+        background: #f8fafc;
+    }
+    [data-testid="stJson"],
+    [data-testid="stJson"] > div,
+    [data-testid="stJson"] span {
+        background-color: #ffffff !important;
+        color: #0f172a !important;
+    }
+    [data-testid="stJson"] {
+        border: 1px solid #e2e8f0;
+        border-radius: 8px;
+        padding: 8px;
+    }
+    /* Dropdown popovers & calendar popovers */
+    [data-baseweb="popover"],
+    [data-baseweb="popover"] > div,
+    [data-baseweb="menu"],
+    [role="listbox"],
+    [data-baseweb="calendar"] {
+        background-color: #ffffff !important;
+        color: #0f172a !important;
+    }
+    [role="option"],
+    [data-baseweb="menu"] li,
+    [data-baseweb="calendar"] * {
+        color: #0f172a !important;
+    }
+    [role="option"]:hover,
+    [role="option"][aria-selected="true"] {
+        background-color: #e0f2fe !important;
+        color: #0f172a !important;
+    }
+    /* Expanders, inline code pills, alerts, and top-right buttons */
+    [data-testid="stExpander"] details,
+    [data-testid="stExpander"] summary {
+        background: #ffffff !important;
+        background-color: #ffffff !important;
+        color: #0f172a !important;
+        border-radius: 8px !important;
+    }
+    [data-testid="stExpander"] details {
+        border: 1px solid #e2e8f0 !important;
+    }
+    [data-testid="stExpander"] summary:hover {
+        background: #f8fafc !important;
+        background-color: #f8fafc !important;
+    }
+    [data-testid="stExpander"] summary,
+    [data-testid="stExpander"] summary *,
+    [data-testid="stExpander"] svg {
+        color: #0f172a !important;
+    }
+    .stApp code,
+    [data-testid="stMarkdownContainer"] code {
+        background: #f1f5f9 !important;
+        background-color: #f1f5f9 !important;
+        color: #0369a1 !important;
+        border: 1px solid #e2e8f0 !important;
+        border-radius: 4px !important;
+        padding: 1px 5px !important;
+    }
+    [data-testid="stAlert"] p {
+        color: #0f172a !important;
+    }
+    [data-testid="stHeader"] button,
+    [data-testid="stHeader"] a,
+    [data-testid="collapsedControl"] button,
+    [data-testid="stExpandSidebarButton"] {
+        color: #0f172a !important;
+    }
+    """
+    if is_light
+    else ""
+)
+
+st.markdown(
+    f"""
+    <style>
+    .stApp {{
+        {theme_vars}
+        --amb-rgb: {amb_rgb_eff};
+        --amb-sec: {amb_sec_eff};
+        --amb-alpha: {amb_a};
+        --amb-sec-alpha: {amb_sa};
+        --amb-card-alpha: 0.14;
+        --amb-card-hover: {amb_ch};
+    }}
+    {light_overrides}
+    </style>
+    """,
+    unsafe_allow_html=True,
+)
 
 
 # =====================================================
@@ -763,7 +1010,7 @@ else:
 st.markdown(
     f"""
     <div class="brand-hero">
-        <div class="brand-title">StockVision AI</div>
+        <div class="brand-title">StockVision</div>
         <div class="brand-sub">Stock Price Prediction Using Sentimental Analysis</div>
     </div>
     <div class="hdr-wrap">
@@ -824,17 +1071,14 @@ with tab_overview:
         f"{symbol} price, moving averages, and volume",
         f"Daily OHLC candlesticks with SMA(10), SMA(20), and EMA(12) · {len(model_df)} trading sessions",
     )
-    st.plotly_chart(
-        plot_candlestick_technicals(model_df, symbol, currency=currency),
-        width="stretch",
-    )
+    _chart(plot_candlestick_technicals(model_df, symbol, currency=currency))
 
     if use_technical_indicators:
         _chart_header(
             "Momentum indicators",
             "RSI(14) with 30/70 reference lines and MACD(12, 26, 9)",
         )
-        st.plotly_chart(plot_rsi_macd(model_df, symbol), width="stretch")
+        _chart(plot_rsi_macd(model_df, symbol))
 
     o1, o2, o3, o4 = st.columns(4)
     o1.metric("Period high", f"{cur_sym}{market_df['High'].max():.2f}")
@@ -865,9 +1109,6 @@ with tab_sentiment:
             "Upload a CSV or switch Text feed to 'Sample posts (demo)' in the sidebar to inspect sentiment charts."
         )
     else:
-        if text_meta.get("data_mode") == "Sample / Demo":
-            st.caption("Note: showing synthetic sample posts generated for educational demonstration, not live news.")
-
         s1, s2, s3, s4 = st.columns(4)
         s1.metric("Positive", f"{sent_summary['positive_pct']}%")
         s2.metric("Neutral", f"{sent_summary['neutral_pct']}%")
@@ -880,13 +1121,10 @@ with tab_sentiment:
                 "Daily sentiment score",
                 f"{sent_summary['method']} · threshold ±{sent_summary['threshold']:.2f}",
             )
-            st.plotly_chart(
-                plot_sentiment_trend(sentiment_df, symbol, threshold=sentiment_threshold),
-                width="stretch",
-            )
+            _chart(plot_sentiment_trend(sentiment_df, symbol, threshold=sentiment_threshold))
         with right:
             _chart_header("Class distribution", f"{sent_summary['total_scored']} deduplicated items")
-            st.plotly_chart(plot_sentiment_distribution(sentiment_df), width="stretch")
+            _chart(plot_sentiment_distribution(sentiment_df))
 
         st.markdown("<div class='section-head'>Timestamp alignment</div>", unsafe_allow_html=True)
         st.markdown(
@@ -928,17 +1166,8 @@ with tab_sentiment:
         with st.expander("Text preprocessing preview (raw, cleaned, negation-safe tokens)", expanded=False):
             st.json(text_prep)
             preview_cols = ["source", "raw_text", "cleaned_text", "token_str", "Sentiment", "Sentiment_Score", "Discrete_Polarity"]
-            st.dataframe(
-                sentiment_df[[c for c in preview_cols if c in sentiment_df.columns]].head(25),
-                width="stretch",
-                hide_index=True,
-            )
+            _table(sentiment_df[[c for c in preview_cols if c in sentiment_df.columns]].head(25))
             st.caption("Stop-word removal preserves negation words (not, no, nor, never, without).")
-
-    st.caption(
-        "Model note: supports VADER (lexicon) and Naive Bayes (TF-IDF baseline). "
-        "Transformer-based sentiment (BERT / FinBERT) is listed as future work in the project report."
-    )
 
 
 # -----------------------------------------------------
@@ -955,10 +1184,7 @@ with tab_data:
         "Close price vs. aligned sentiment",
         "Zero sentiment with Sentiment_Available = 0 means no matched news, not necessarily neutral news.",
     )
-    st.plotly_chart(
-        plot_price_sentiment_overlay(model_df, symbol, currency=currency),
-        width="stretch",
-    )
+    _chart(plot_price_sentiment_overlay(model_df, symbol, currency=currency))
 
     display_cols = [
         c for c in [
@@ -968,7 +1194,7 @@ with tab_data:
             "News_Count", "Sentiment_Available",
         ] if c in model_df.columns
     ]
-    st.dataframe(model_df[display_cols].sort_values("Date", ascending=False), width="stretch", hide_index=True)
+    _table(model_df[display_cols].sort_values("Date", ascending=False))
 
     st.download_button(
         label="Export hybrid dataset (CSV)",
@@ -998,21 +1224,18 @@ with tab_models:
         f"{symbol} actual vs. predicted (test set)",
         "Out-of-sample comparison across Hybrid LSTM, Price-Only LSTM, Random Forest, and Naive baseline",
     )
-    st.plotly_chart(
-        plot_actual_vs_predicted(model_result["predictions_df"], symbol, currency=currency),
-        width="stretch",
-    )
+    _chart(plot_actual_vs_predicted(model_result["predictions_df"], symbol, currency=currency))
 
     left, right = st.columns([1.15, 1])
     with left:
         _chart_header("Training and validation loss", "Mean squared error on scaled target")
-        st.plotly_chart(plot_training_loss(model_result["history"]), width="stretch")
+        _chart(plot_training_loss(model_result["history"]))
     with right:
         _chart_header("Error comparison", "MAE and RMSE on original price scale (lower is better)")
-        st.plotly_chart(plot_model_error_comparison(metrics_df), width="stretch")
+        _chart(plot_model_error_comparison(metrics_df))
 
     st.markdown("<div class='section-head'>Evaluation metrics</div>", unsafe_allow_html=True)
-    st.dataframe(
+    _table(
         metrics_df.style.format(
             {
                 "MAE": "{:.4f}",
@@ -1024,9 +1247,7 @@ with tab_models:
                 "Recall (%)": "{:.1f}%",
                 "F1-Score (%)": "{:.1f}%",
             }
-        ),
-        width="stretch",
-        hide_index=True,
+        )
     )
 
     st.markdown("<div class='section-head'>Sentiment ablation (Hybrid vs. Price-Only LSTM)</div>", unsafe_allow_html=True)
@@ -1044,10 +1265,7 @@ with tab_models:
         )
 
     _chart_header("Hybrid LSTM test residuals", "Actual minus predicted close price over the unseen window")
-    st.plotly_chart(
-        plot_residuals(model_result["predictions_df"]["Date"], eval_result["residuals"], currency=currency),
-        width="stretch",
-    )
+    _chart(plot_residuals(model_result["predictions_df"]["Date"], eval_result["residuals"], currency=currency))
     rstats = eval_result["residual_stats"]
     r1, r2, r3, r4 = st.columns(4)
     r1.metric("Mean residual", f"{cur_sym}{rstats['Mean Residual']:+.2f}")
@@ -1103,7 +1321,7 @@ with tab_report:
         model_result=model_result,
         eval_result=eval_result,
     )
-    st.dataframe(rtm_df, width="stretch", hide_index=True)
+    _table(rtm_df)
 
     st.markdown("<div class='section-head'>Experiment configuration</div>", unsafe_allow_html=True)
     exp_config = {
@@ -1130,15 +1348,4 @@ with tab_report:
             """
         )
 
-st.markdown(
-    """
-    <div class="disclaimer-line">
-        Educational prototype only. Outputs are statistical model estimates and do not constitute financial advice or automated trading signals.
-    </div>
-    <div class="footer">
-        <span>StockVision AI &mdash; Stock Price Prediction Using Sentimental Analysis</span>
-        <span>Dept. of CSE (AI &amp; ML), EPCET &middot; VTU (2026&ndash;27)</span>
-    </div>
-    """,
-    unsafe_allow_html=True,
-)
+
