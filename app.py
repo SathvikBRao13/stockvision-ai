@@ -45,7 +45,7 @@ from modules.visualization import (
 st.set_page_config(
     page_title="StockVision AI",
     layout="wide",
-    initial_sidebar_state="expanded",
+    initial_sidebar_state="collapsed",
 )
 
 # True-black dark-slate stylesheet (clean OLED contrast, tabular numbers)
@@ -54,18 +54,35 @@ st.markdown(
     <style>
     .stApp {
         background-color: #050507;
+        background-image:
+            radial-gradient(680px circle at 28% 30%, rgba(var(--amb-rgb, 56, 189, 248), var(--amb-alpha, 0.11)), transparent 65%),
+            radial-gradient(760px circle at 74% 58%, rgba(var(--amb-sec, 45, 212, 191), var(--amb-sec-alpha, 0.08)), transparent 68%);
+        background-attachment: fixed;
         color: #f4f4f5;
     }
     .block-container {
         padding-top: 3.6rem;
         padding-bottom: 2.5rem;
-        max-width: 1320px;
+        padding-left: 2.2rem;
+        padding-right: 2.2rem;
+        max-width: 100%;
+    }
+    [data-testid="stPlotlyChart"] {
+        border: 1px solid transparent;
+        border-radius: 8px;
+        overflow: hidden;
+        transition: box-shadow 0.35s ease, border-color 0.35s ease;
+        box-shadow: 0 0 36px -14px rgba(var(--amb-rgb, 56, 189, 248), var(--amb-card-alpha, 0.14));
+    }
+    [data-testid="stPlotlyChart"]:hover {
+        border-color: rgba(var(--amb-rgb, 56, 189, 248), 0.36);
+        box-shadow: 0 0 48px -10px rgba(var(--amb-rgb, 56, 189, 248), var(--amb-card-hover, 0.30));
     }
 
-    /* Keep loading spinners and top status widget fully visible inside borders */
+    /* Keep loading spinners and top status widget fully visible without static borders */
     [data-testid="stSpinner"] {
-        background-color: #0c0d12;
-        border: 1px solid #1f222a;
+        background-color: rgba(12, 13, 18, 0.72);
+        border: 1px solid transparent;
         border-radius: 6px;
         padding: 12px 16px;
         margin: 8px 0 14px 0;
@@ -84,10 +101,37 @@ st.markdown(
         max-width: calc(100vw - 2rem);
     }
 
+    /* Seamless transparent top header bar + pill hover highlight on top-right controls */
+    [data-testid="stHeader"] {
+        background: transparent !important;
+        backdrop-filter: none !important;
+        border-bottom: none !important;
+    }
+    [data-testid="stHeader"] button,
+    [data-testid="stHeader"] a,
+    [data-testid="collapsedControl"] button,
+    [data-testid="stExpandSidebarButton"] {
+        color: #f4f4f5 !important;
+        border-radius: 999px !important;
+        padding: 4px 10px !important;
+        transition: background-color 0.2s ease, color 0.2s ease, box-shadow 0.2s ease !important;
+    }
+    [data-testid="stHeader"] button:hover,
+    [data-testid="stHeader"] a:hover,
+    [data-testid="collapsedControl"] button:hover,
+    [data-testid="stExpandSidebarButton"]:hover {
+        background-color: rgba(var(--amb-rgb, 56, 189, 248), 0.18) !important;
+        color: #ffffff !important;
+        box-shadow: 0 0 16px -4px rgba(var(--amb-rgb, 56, 189, 248), 0.45) !important;
+    }
+
     /* Sidebar */
     [data-testid="stSidebar"] {
-        background-color: #08090c;
-        border-right: 1px solid #1a1d24;
+        background-color: #07080b;
+        background-image:
+            radial-gradient(420px circle at 18% 14%, rgba(var(--amb-rgb, 56, 189, 248), calc(var(--amb-alpha, 0.11) * 0.85)), transparent 70%),
+            radial-gradient(460px circle at 85% 88%, rgba(var(--amb-sec, 45, 212, 191), calc(var(--amb-sec-alpha, 0.08) * 0.90)), transparent 72%);
+        border-right: none;
     }
     [data-testid="stSidebar"] .block-container {
         padding-top: 1.4rem;
@@ -112,7 +156,7 @@ st.markdown(
         color: #71717a;
         margin: 1.1rem 0 0.45rem 0;
         padding-top: 0.85rem;
-        border-top: 1px solid #1a1d24;
+        border-top: none;
     }
 
     /* Typography */
@@ -143,6 +187,25 @@ st.markdown(
         margin: 0 0 0.75rem 0;
     }
 
+    .brand-hero {
+        margin: 0 0 14px 0;
+    }
+    .brand-title {
+        font-size: 2.35rem;
+        font-weight: 800;
+        letter-spacing: -0.03em;
+        line-height: 1.1;
+        background: linear-gradient(95deg, #f4f4f5 15%, rgb(var(--amb-rgb, 56, 189, 248)) 72%, rgb(var(--amb-sec, 45, 212, 191)) 100%);
+        -webkit-background-clip: text;
+        -webkit-text-fill-color: transparent;
+        display: inline-block;
+    }
+    .brand-sub {
+        font-size: 0.86rem;
+        color: #a1a1aa;
+        margin-top: 4px;
+    }
+
     /* Quiet editorial header */
     .hdr-wrap {
         display: flex;
@@ -152,7 +215,7 @@ st.markdown(
         gap: 16px;
         padding-bottom: 14px;
         margin-bottom: 18px;
-        border-bottom: 1px solid #1f222a;
+        border-bottom: none;
     }
     .hdr-ticker-row {
         display: flex;
@@ -200,13 +263,19 @@ st.markdown(
         font-variant-numeric: tabular-nums;
     }
 
-    /* Flat hairline KPI cards */
+    /* Borderless KPI cards that highlight on hover */
     [data-testid="stMetric"] {
-        background-color: #0c0d12 !important;
-        border: 1px solid #1f222a !important;
-        border-radius: 6px !important;
+        background-color: rgba(12, 13, 18, 0.72) !important;
+        border: 1px solid transparent !important;
+        border-radius: 8px !important;
         padding: 12px 14px !important;
         box-shadow: none !important;
+        transition: border-color 0.25s ease, background-color 0.25s ease, box-shadow 0.25s ease;
+    }
+    [data-testid="stMetric"]:hover {
+        background-color: rgba(16, 18, 24, 0.92) !important;
+        border-color: rgba(var(--amb-rgb, 56, 189, 248), 0.36) !important;
+        box-shadow: 0 0 24px -8px rgba(var(--amb-rgb, 56, 189, 248), 0.35) !important;
     }
     [data-testid="stMetricLabel"] p,
     [data-testid="stMetricLabel"] div {
@@ -225,14 +294,20 @@ st.markdown(
 
     /* Signal cell */
     .sig-box {
-        background: #0c0d12;
-        border: 1px solid #1f222a;
-        border-radius: 6px;
+        background: rgba(12, 13, 18, 0.72);
+        border: 1px solid transparent;
+        border-radius: 8px;
         padding: 12px 14px;
         min-height: 82px;
         display: flex;
         flex-direction: column;
         justify-content: space-between;
+        transition: border-color 0.25s ease, background-color 0.25s ease, box-shadow 0.25s ease;
+    }
+    .sig-box:hover {
+        background: rgba(16, 18, 24, 0.92);
+        border-color: rgba(var(--amb-rgb, 56, 189, 248), 0.36);
+        box-shadow: 0 0 24px -8px rgba(var(--amb-rgb, 56, 189, 248), 0.35);
     }
     .sig-label {
         font-size: 0.74rem;
@@ -255,28 +330,37 @@ st.markdown(
     /* Tabs */
     .stTabs [data-baseweb="tab-list"] {
         gap: 20px;
-        border-bottom: 1px solid #1f222a;
+        border-bottom: none;
     }
     .stTabs [data-baseweb="tab"] {
         height: 40px;
-        padding: 0 2px;
+        padding: 0 8px;
+        border-radius: 6px;
         color: #71717a !important;
         font-size: 0.88rem;
         font-weight: 500;
         background: transparent;
+        transition: color 0.2s ease, background-color 0.2s ease;
+    }
+    .stTabs [data-baseweb="tab"]:hover {
+        color: #f4f4f5 !important;
+        background: rgba(var(--amb-rgb, 56, 189, 248), 0.10);
     }
     .stTabs [data-baseweb="tab"][aria-selected="true"] {
         color: #f4f4f5 !important;
-        border-bottom: 2px solid #38bdf8 !important;
+        border-bottom: 2px solid rgb(var(--amb-rgb, 56, 189, 248)) !important;
     }
 
     /* Clean news list items */
     .news-item {
-        padding: 11px 0;
-        border-bottom: 1px solid #1a1d24;
+        padding: 11px 12px;
+        border-radius: 8px;
+        border: 1px solid transparent;
+        transition: border-color 0.25s ease, background-color 0.25s ease;
     }
-    .news-item:last-child {
-        border-bottom: none;
+    .news-item:hover {
+        background-color: rgba(12, 13, 18, 0.78);
+        border-color: rgba(var(--amb-rgb, 56, 189, 248), 0.28);
     }
     .news-head {
         display: flex;
@@ -313,27 +397,51 @@ st.markdown(
         padding-top: 8px;
     }
 
-    /* Flat native-feeling button */
-    .stButton > button {
-        background-color: #14161d;
+    /* Borderless buttons, expanders, and tables that highlight on hover */
+    .stButton > button,
+    [data-testid="stDownloadButton"] > button {
+        background-color: rgba(20, 22, 29, 0.78);
         color: #f4f4f5 !important;
-        border: 1px solid #272a34;
-        border-radius: 6px;
+        border: 1px solid transparent;
+        border-radius: 8px;
         font-size: 0.84rem;
         font-weight: 500;
         padding: 0.45rem 0.9rem;
+        transition: background-color 0.22s ease, border-color 0.22s ease, box-shadow 0.22s ease;
     }
-    .stButton > button:hover {
-        background-color: #1e212b;
-        border-color: #38bdf8;
+    .stButton > button:hover,
+    [data-testid="stDownloadButton"] > button:hover {
+        background-color: rgba(28, 32, 42, 0.95);
+        border-color: rgba(var(--amb-rgb, 56, 189, 248), 0.45);
+        box-shadow: 0 0 18px -5px rgba(var(--amb-rgb, 56, 189, 248), 0.45);
         color: #ffffff !important;
+    }
+    [data-testid="stExpander"] details {
+        border: 1px solid transparent !important;
+        border-radius: 8px !important;
+        background-color: rgba(12, 13, 18, 0.65) !important;
+        transition: border-color 0.25s ease, box-shadow 0.25s ease;
+    }
+    [data-testid="stExpander"] details:hover {
+        border-color: rgba(var(--amb-rgb, 56, 189, 248), 0.30) !important;
+        box-shadow: 0 0 24px -10px rgba(var(--amb-rgb, 56, 189, 248), 0.28);
+    }
+    [data-testid="stDataFrame"] {
+        border: 1px solid transparent;
+        border-radius: 8px;
+        overflow: hidden;
+        transition: border-color 0.25s ease, box-shadow 0.25s ease;
+    }
+    [data-testid="stDataFrame"]:hover {
+        border-color: rgba(var(--amb-rgb, 56, 189, 248), 0.28);
+        box-shadow: 0 0 24px -10px rgba(var(--amb-rgb, 56, 189, 248), 0.25);
     }
 
     /* Footer */
     .footer {
         margin-top: 2rem;
         padding-top: 1rem;
-        border-top: 1px solid #1a1d24;
+        border-top: none;
         font-size: 0.78rem;
         color: #71717a;
         display: flex;
@@ -490,6 +598,7 @@ with st.sidebar.expander("Advanced hyperparameters", expanded=False):
     train_pct = st.slider("Train split (%)", 60, 80, 70, 5)
     val_pct = st.slider("Val split (%)", 10, 20, 15, 5)
     signal_threshold_pct = st.slider("Signal deadband (±%)", 0.2, 3.0, 0.5, 0.1)
+    ambient_mode = st.checkbox("Ambient background glow", value=True)
 
 if train_pct + val_pct >= 95:
     val_pct = max(5, 90 - train_pct)
@@ -607,6 +716,45 @@ daily_delta_pct = (daily_delta / prev_close) * 100.0 if prev_close else 0.0
 delta_cls = "hdr-delta-up" if daily_delta >= 0 else "hdr-delta-down"
 sign_char = "+" if daily_delta >= 0 else ""
 
+# Dynamic YouTube-style ambient colors matched to market & sentiment mood
+if daily_delta >= 0 and sent_summary["avg_sentiment"] >= 0:
+    amb_rgb, amb_sec = "34, 197, 94", "56, 189, 248"
+elif daily_delta < 0:
+    amb_rgb, amb_sec = "239, 68, 68", "56, 189, 248"
+else:
+    amb_rgb, amb_sec = "56, 189, 248", "45, 212, 191"
+
+if ambient_mode:
+    st.markdown(
+        f"""
+        <style>
+        .stApp {{
+            --amb-rgb: {amb_rgb};
+            --amb-sec: {amb_sec};
+            --amb-alpha: 0.11;
+            --amb-sec-alpha: 0.08;
+            --amb-card-alpha: 0.16;
+            --amb-card-hover: 0.32;
+        }}
+        </style>
+        """,
+        unsafe_allow_html=True,
+    )
+else:
+    st.markdown(
+        """
+        <style>
+        .stApp {
+            --amb-alpha: 0;
+            --amb-sec-alpha: 0;
+            --amb-card-alpha: 0;
+            --amb-card-hover: 0;
+        }
+        </style>
+        """,
+        unsafe_allow_html=True,
+    )
+
 
 # =====================================================
 # HEADER (Quiet financial-terminal style)
@@ -614,6 +762,10 @@ sign_char = "+" if daily_delta >= 0 else ""
 
 st.markdown(
     f"""
+    <div class="brand-hero">
+        <div class="brand-title">StockVision AI</div>
+        <div class="brand-sub">Stock Price Prediction Using Sentimental Analysis</div>
+    </div>
     <div class="hdr-wrap">
         <div>
             <div class="hdr-ticker-row">
