@@ -57,9 +57,31 @@ st.markdown(
         color: #e6edf3;
     }
     .block-container {
-        padding-top: 1.8rem;
+        padding-top: 3.6rem;
         padding-bottom: 2.5rem;
         max-width: 1320px;
+    }
+
+    /* Keep loading spinners and top status widget fully visible inside borders */
+    [data-testid="stSpinner"] {
+        background-color: #161b22;
+        border: 1px solid #21262d;
+        border-radius: 6px;
+        padding: 12px 16px;
+        margin: 8px 0 14px 0;
+        color: #e6edf3 !important;
+        max-width: 100%;
+        box-sizing: border-box;
+        overflow-wrap: break-word;
+    }
+    [data-testid="stSpinner"] p,
+    [data-testid="stSpinner"] span {
+        color: #e6edf3 !important;
+    }
+    [data-testid="stStatusWidget"] {
+        right: 1rem !important;
+        top: 0.55rem !important;
+        max-width: calc(100vw - 2rem);
     }
 
     /* Sidebar */
