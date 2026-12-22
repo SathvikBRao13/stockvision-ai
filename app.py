@@ -8,6 +8,7 @@ Six-stage modular pipeline (VTU / EPCET Project Report, Dept. of CSE - AI & ML, 
 from __future__ import annotations
 
 from datetime import date, timedelta
+import importlib
 from typing import Any, Dict
 
 import pandas as pd
@@ -29,6 +30,8 @@ from modules.feature_engineering import build_hybrid_dataset
 from modules.predictive_modelling import run_comparative_modelling
 from modules.preprocessing import preprocess_market_data, preprocess_text_data
 from modules.sentiment_analysis import score_and_align_sentiment
+import modules.visualization as _vis
+importlib.reload(_vis)
 from modules.visualization import (
     apply_chart_theme,
     plot_actual_vs_predicted,
