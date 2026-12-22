@@ -976,6 +976,41 @@ light_overrides = (
     [data-testid="stAlert"] p {
         color: #0f172a !important;
     }
+    /* Crisp high-contrast green/red/amber numbers & metric deltas in Light mode */
+    .hdr-delta-up, .c-green, .tag-pos {
+        color: #15803d !important;
+        font-weight: 600 !important;
+    }
+    .hdr-delta-down, .c-red, .tag-neg {
+        color: #b91c1c !important;
+        font-weight: 600 !important;
+    }
+    .c-amber, .tag-neu {
+        color: #b45309 !important;
+        font-weight: 600 !important;
+    }
+    [data-testid="stMetricDelta"] {
+        background-color: transparent !important;
+        font-weight: 600 !important;
+    }
+    [data-testid="stMetricDelta"] > div,
+    [data-testid="stMetricDelta"] span {
+        color: #0f172a !important;
+    }
+    [data-testid="stMetricDelta"][data-direction="up"],
+    [data-testid="stMetricDelta"][data-direction="up"] > div,
+    [data-testid="stMetricDelta"][data-direction="up"] span,
+    [data-testid="stMetricDelta"][data-direction="up"] svg {
+        color: #15803d !important;
+        fill: #15803d !important;
+    }
+    [data-testid="stMetricDelta"][data-direction="down"],
+    [data-testid="stMetricDelta"][data-direction="down"] > div,
+    [data-testid="stMetricDelta"][data-direction="down"] span,
+    [data-testid="stMetricDelta"][data-direction="down"] svg {
+        color: #b91c1c !important;
+        fill: #b91c1c !important;
+    }
     [data-testid="stHeader"] button,
     [data-testid="stHeader"] a,
     [data-testid="collapsedControl"] button,
